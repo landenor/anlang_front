@@ -9,12 +9,15 @@ import NotFoundPage from './pages/NotFoundPage.vue'
 import RegisterPage from './pages/RegisterPage.vue'
 import ResetPasswordPage from './pages/ResetPasswordPage.vue'
 import TranslatorPage from './pages/TranslatorPage.vue'
+import AudioSettingsPage from './pages/AudioSettingsPage.vue'
+import LearningPage from './pages/LearningPage.vue'
+import LearningChatPage from './pages/LearningChatPage.vue'
 
 /** `guest` — только для неавторизованных, `public` — для всех. Без отметки — только после входа. */
 export type RouteAccess = 'guest' | 'public'
 
 declare module 'vue-router' {
-  interface RouteMeta { access?: RouteAccess; title?: string }
+  interface RouteMeta { access?: RouteAccess; title?: string; tabIndex?: number; backTo?: string }
 }
 
 export const routes: RouteRecordRaw[] = [
@@ -22,8 +25,11 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     component: CommonLayout,
     children: [
-      { path: '', component: ProfilePage, meta: { title: 'Профиль' } },
-      { path: 'translator', component: TranslatorPage, meta: { title: 'Переводчик' } },
+      { path: '', component: ProfilePage, meta: { title: 'Профиль', tabIndex: 2 } },
+      { path: 'translator', component: TranslatorPage, meta: { title: 'Переводчик', tabIndex: 0 } },
+      { path: 'learning', component: LearningPage, meta: { title: 'Обучение', tabIndex: 1 } },
+      { path: 'learning/:chatId', component: LearningChatPage, meta: { title: 'Занятие', tabIndex: 1, backTo: '/learning' } },
+      { path: 'settings/audio', component: AudioSettingsPage, meta: { title: 'Звук и микрофон', tabIndex: 2, backTo: '/' } },
     ],
   },
   { path: '/login', component: LoginPage, meta: { access: 'guest' } },

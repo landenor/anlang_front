@@ -5,6 +5,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { errorMessage } from '../api/http'
 import { translationApi, type Translation } from '../api/translation'
 import { useHoldRecorder } from '../composables/useHoldRecorder'
+import AudioPlayer from '../components/AudioPlayer.vue'
 
 type Speaker = 0 | 1
 interface Message {
@@ -12,7 +13,6 @@ interface Message {
   speaker: Speaker
   sourceLanguage: string
   targetLanguage: string
-  originalUrl: string
   translation?: Translation
   error?: string
 }
@@ -37,6 +37,7 @@ function chooseLanguage(side: Speaker) {
   showLanguages.value = true
 }
 const messages = ref<Message[]>([])
+const activePlaybackId = ref<number | null>(null)
 const chat = ref<HTMLElement>()
 const sending = ref(false)
 const speaker = ref<Speaker>(0)
@@ -56,6 +57,11 @@ const status = computed(() => {
 })
 const languageName = (code: string) => languages.find((language) => language.code === code)?.name ?? code
 
+function playbackChanged(id: number, active: boolean) {
+  if (active) activePlaybackId.value = id
+  else if (activePlaybackId.value === id) activePlaybackId.value = null
+}
+
 async function scrollToEnd() {
   await nextTick()
   chat.value?.scrollTo({ top: chat.value.scrollHeight, behavior: 'smooth' })
@@ -67,7 +73,6 @@ async function send(audio: Blob) {
     speaker: speaker.value,
     sourceLanguage: recordedLanguages[0],
     targetLanguage: recordedLanguages[1],
-    originalUrl: URL.createObjectURL(audio),
   }
   messages.value.push(message)
   sending.value = true
@@ -125,7 +130,6 @@ onBeforeUnmount(() => {
   cancel()
   window.removeEventListener('blur', cancel)
   document.removeEventListener('visibilitychange', visibilityChanged)
-  messages.value.forEach((message) => URL.revokeObjectURL(message.originalUrl))
 })
 </script>
 
@@ -138,22 +142,26 @@ onBeforeUnmount(() => {
         <p>Выберите язык каждого собеседника.<br />Удерживайте свою кнопку и говорите — перевод появится здесь.</p>
       </div>
       <article
-        v-for="message in messages" :key="message.id" class="translator-message"
+        v-for="message in messages" :key="message.id" class="translator-message-row"
         :class="{ 'translator-message-right': message.speaker === 1 }"
       >
-        <div class="translator-message-meta">
-          {{ languageName(message.sourceLanguage) }} → {{ languageName(message.targetLanguage) }}
+        <AudioPlayer
+          variant="icon" :src="message.translation?.audioUrl" label="Прослушать перевод"
+          :disabled="activePlaybackId !== null" @playback-change="playbackChanged(message.id, $event)"
+        />
+        <div class="translator-message">
+          <div class="translator-message-meta">
+            {{ languageName(message.sourceLanguage) }} → {{ languageName(message.targetLanguage) }}
+          </div>
+          <template v-if="message.translation">
+            <p class="translator-original">{{ message.translation.sourceText }}</p>
+            <p class="translator-translation">{{ message.translation.translatedText }}</p>
+          </template>
+          <template v-else>
+            <p v-if="message.error" class="translator-error" role="alert">{{ message.error }}</p>
+            <p v-else class="translator-pending"><van-loading :size="18" /> Распознаём и переводим…</p>
+          </template>
         </div>
-        <template v-if="message.translation">
-          <p class="translator-original">{{ message.translation.sourceText }}</p>
-          <p class="translator-translation">{{ message.translation.translatedText }}</p>
-          <audio :src="message.translation.audioUrl" controls preload="none" aria-label="Прослушать перевод" />
-        </template>
-        <template v-else>
-          <audio :src="message.originalUrl" controls preload="none" aria-label="Прослушать запись" />
-          <p v-if="message.error" class="translator-error" role="alert">{{ message.error }}</p>
-          <p v-else class="translator-pending"><van-loading :size="18" /> Распознаём и переводим…</p>
-        </template>
       </article>
     </div>
 
@@ -202,14 +210,15 @@ onBeforeUnmount(() => {
 .translator-empty { max-width: 420px; margin: 8vh auto 0; text-align: center; color: var(--van-text-color-2); }
 .translator-empty h2 { color: var(--van-text-color); font-size: 23px; }
 .translator-empty p { line-height: 1.6; }
-.translator-message { box-sizing: border-box; width: fit-content; max-width: min(85%, 520px); padding: 14px; margin: 0 auto 16px 0; border-radius: 18px 18px 18px 4px; background: var(--van-background-2); border: 1px solid var(--van-border-color); overflow-wrap: anywhere; }
-.translator-message-right { margin-left: auto; margin-right: 0; border-radius: 18px 18px 4px 18px; border-color: var(--app-secondary-color); }
+.translator-message-row { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: min(100%, 572px); margin: 0 auto 16px 0; }
+.translator-message { min-width: 0; padding: 14px; border-radius: 18px 18px 18px 4px; background: var(--van-background-2); border: 1px solid var(--van-border-color); overflow-wrap: anywhere; }
+.translator-message-right { margin-left: auto; margin-right: 0; }
+.translator-message-right .translator-message { border-radius: 18px 18px 4px 18px; border-color: var(--app-secondary-color); }
 .translator-message-meta { font-size: 12px; color: var(--van-text-color-2); }
 .translator-original { color: var(--van-text-color-2); white-space: pre-wrap; }
 .translator-translation { font-size: 18px; white-space: pre-wrap; }
-.translator-message audio { display: block; width: 100%; max-width: 320px; margin-top: 12px; }
 .translator-pending { display: flex; align-items: center; gap: 8px; }
-.translator-controls { flex-shrink: 0; padding: 8px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: var(--van-background-2); border-top: 1px solid var(--van-border-color); }
+.translator-controls { flex-shrink: 0; padding: 8px max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left)); background: var(--van-background-2); border-top: 1px solid var(--van-border-color); }
 .translator-status { text-align: center; font-size: 13px; margin: 4px 0 14px; color: var(--van-text-color-2); }
 .translator-error { color: var(--van-danger-color); white-space: pre-line; }
 .translator-controls > .translator-error { text-align: center; }

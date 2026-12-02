@@ -1,4 +1,6 @@
 import { onBeforeUnmount, ref } from 'vue'
+import { useAudioSettingsStore } from '../stores/audioSettings'
+import { microphoneError, recordingOptions } from '../utils/audio'
 
 interface Recording {
   key: string
@@ -11,6 +13,7 @@ interface Recording {
 
 /** Одна запись на одно удержание, включая ожидание разрешения на микрофон. */
 export function useHoldRecorder(onAudio: (audio: Blob) => void) {
+  const settings = useAudioSettingsStore()
   const phase = ref<'idle' | 'permission' | 'recording' | 'finishing'>('idle')
   const error = ref('')
   let current: Recording | undefined
@@ -40,15 +43,15 @@ export function useHoldRecorder(onAudio: (audio: Blob) => void) {
     current = recording
     phase.value = 'permission'
     try {
-      recording.stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      // Палец мог быть поднят, пока браузер спрашивал разрешение.
+      recording.stream = await navigator.mediaDevices.getUserMedia({
+        audio: settings.inputDeviceId ? { deviceId: { exact: settings.inputDeviceId } } : true,
+      })
+      // Запись могла быть отменена, пока браузер спрашивал разрешение.
       if (current !== recording) {
         stopTracks(recording)
         return
       }
-      const mimeType = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus']
-        .find((type) => MediaRecorder.isTypeSupported(type))
-      const recorder = new MediaRecorder(recording.stream, mimeType ? { mimeType } : undefined)
+      const recorder = new MediaRecorder(recording.stream, recordingOptions())
       recording.recorder = recorder
       recorder.ondataavailable = ({ data }) => {
         if (recording.cancelled || !data.size) return
@@ -72,7 +75,7 @@ export function useHoldRecorder(onAudio: (audio: Blob) => void) {
         phase.value = 'idle'
         const audio = new Blob(recording.chunks, { type: recorder.mimeType })
         if (audio.size) onAudio(audio)
-        else error.value = 'Запись пуста. Удерживайте кнопку, пока говорите.'
+        else error.value = 'Запись пуста. Говорите в микрофон, пока идёт запись.'
       }
       recorder.start(1000)
       phase.value = 'recording'
@@ -80,12 +83,7 @@ export function useHoldRecorder(onAudio: (audio: Blob) => void) {
       stopTracks(recording)
       if (current !== recording) return
       cancel()
-      const name = cause instanceof DOMException ? cause.name : ''
-      error.value = name === 'NotAllowedError'
-        ? 'Разрешите доступ к микрофону в настройках браузера и попробуйте ещё раз.'
-        : name === 'NotFoundError'
-          ? 'Микрофон не найден. Подключите его и попробуйте ещё раз.'
-          : 'Не удалось включить микрофон. Проверьте, не занят ли он другим приложением.'
+      error.value = microphoneError(cause)
     }
   }
 

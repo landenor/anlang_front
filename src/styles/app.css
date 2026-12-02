@@ -14,7 +14,7 @@ button, input, textarea, select { font: inherit; }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--van-primary-color); outline-offset: 3px; }
 .app-loading { position: fixed; inset: 0; display: grid; place-items: center; }
 .app-page { min-height: 100dvh; max-width: 960px; margin: auto; padding-bottom: env(safe-area-inset-bottom); }
-.app-content { flex: 1; min-height: 0; width: 100%; max-width: 960px; margin: 0 auto; overflow-y: auto; padding-bottom: env(safe-area-inset-bottom); }
+.app-content { flex: 1; min-height: 0; width: 100%; max-width: 960px; margin: 0 auto; overflow-y: auto; }
 .van-nav-bar { flex-shrink: 0; padding-top: env(safe-area-inset-top); }
 .auth-page { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 .auth-container { width: 100%; max-width: 440px; margin: auto; padding: 32px 0; }
@@ -36,9 +36,6 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--van-primary-col
 .social-icon { width: 22px; height: 22px; flex-shrink: 0; }
 .status-icon { display: block; text-align: center; font-size: 64px; }
 .profile-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--van-background-3); }
-.menu-button { --van-nav-bar-icon-color: var(--van-white); display: flex; align-items: center; justify-content: center; padding: 8px; border: 0; background: transparent; color: var(--van-white); cursor: pointer; }
-.app-menu { width: min(85vw, 320px); height: 100%; padding-bottom: env(safe-area-inset-bottom); background: var(--van-background); }
-.app-menu .van-cell-group { margin-top: 24px; }
 .text-align-center { text-align: center; }
 .display-flex { display: flex; }
 .align-items-center { align-items: center; }
