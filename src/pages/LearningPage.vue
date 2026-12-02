@@ -83,7 +83,6 @@ onBeforeUnmount(() => { present = false })
       <h1>Практикуйтесь в разговоре</h1>
       <p>Общайтесь голосом с AI-преподавателем, разбирайте ошибки и получайте рекомендации.</p>
       <van-button type="primary" block icon="plus" :disabled="settings.creating" @click="openCreate">Новое занятие</van-button>
-      <span class="learning-current">{{ learningLanguageName(settings.language) }} · {{ settings.level }}</span>
     </section>
 
     <section class="learning-history" aria-labelledby="learning-history-title">
@@ -125,7 +124,6 @@ onBeforeUnmount(() => { present = false })
 .learning-intro-icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 20px; background: color-mix(in srgb, var(--van-primary-color) 12%, transparent); color: var(--van-primary-color); }
 .learning-intro h1 { margin: 0 0 12px; font-size: 24px; }
 .learning-intro p { margin: 0 0 20px; color: var(--van-text-color-2); line-height: 1.6; }
-.learning-current { display: block; margin-top: 10px; color: var(--van-text-color-2); font-size: 13px; }
 .learning-history { max-width: 720px; margin: auto; }
 .learning-history h2 { margin: 0 0 16px; font-size: 18px; }
 .learning-card { display: block; padding: 16px; margin-bottom: 12px; border: 1px solid var(--van-border-color); border-radius: 16px; background: var(--van-background-2); color: var(--van-text-color); }

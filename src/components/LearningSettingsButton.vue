@@ -40,7 +40,7 @@ function activateLanguage(event: KeyboardEvent) {
     :aria-label="`${learningLanguageName(settings.language)}, уровень ${settings.level}. Выбрать язык и уровень`"
     aria-haspopup="dialog" :aria-expanded="show" @click="open"
   >
-    {{ settings.language.toUpperCase() }} · {{ settings.level }} <van-icon name="arrow-down" />
+    {{ learningLanguageName(settings.language) }} · {{ settings.level }} <van-icon name="arrow-down" />
   </button>
   <van-action-sheet v-model:show="show" title="Язык и уровень" teleport="body">
     <p class="learning-settings-hint">Выберите язык слева, затем уровень справа. Выбор применяется к новым занятиям.</p>

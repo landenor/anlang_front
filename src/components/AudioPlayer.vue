@@ -37,6 +37,7 @@ const progress = computed(() => duration.value > 0 ? Math.min(1, position.value 
 const bars = computed(() => amplitudes.value.map((value) => 2 + value * 30))
 const buttonDisabled = computed(() => !props.src || props.disabled || applying.value || !!outputError.value
   || starting.value || preparing.value || (props.variant === 'icon' && active.value))
+const seekDisabled = computed(() => buttonDisabled.value || duration.value <= 0)
 const buttonLabel = computed(() => props.variant === 'waveform' && active.value ? 'Приостановить воспроизведение' : props.label)
 let revision = 0
 let playRevision = 0
@@ -61,6 +62,18 @@ function syncTime() {
   if (!audio || !props.src || audio.currentSrc !== audio.src) return
   position.value = Number.isFinite(audio.currentTime) ? audio.currentTime : 0
   if (Number.isFinite(audio.duration) && audio.duration > 0) mediaDuration.value = audio.duration
+}
+
+function seek(event: Event) {
+  const time = (event.target as HTMLInputElement).valueAsNumber
+  if (seekDisabled.value || !element.value || !Number.isFinite(time)) return
+  const target = Math.max(0, Math.min(duration.value, time))
+  try {
+    element.value.currentTime = target
+    position.value = target
+  } catch {
+    playbackError.value = 'Не удалось перемотать аудио. Попробуйте ещё раз.'
+  }
 }
 
 function stopTracking() {
@@ -129,6 +142,8 @@ async function togglePlayback() {
 
 async function play(): Promise<boolean> {
   if (disposed || !element.value || !props.src || props.disabled || preparing.value || starting.value) return false
+  const previousSrc = props.src
+  const resumeAt = element.value.ended ? 0 : position.value
   const intent = ++intentRevision
   preparing.value = true
   setActive(true)
@@ -142,6 +157,10 @@ async function play(): Promise<boolean> {
     if (props.variant === 'icon' || audio.ended) {
       audio.currentTime = 0
       position.value = 0
+    } else if (props.src !== previousSrc && resumeAt > 0) {
+      // Обновление подписанной ссылки сохраняет выбранную позицию в той же записи.
+      audio.currentTime = resumeAt
+      position.value = resumeAt
     }
     if (playbackError.value) audio.load()
     playbackError.value = ''
@@ -254,11 +273,7 @@ defineExpose({ pause, play })
         </svg>
       </button>
       <div v-if="variant === 'waveform'" class="audio-player-timeline">
-        <div
-          class="audio-player-progress" role="progressbar" aria-label="Прогресс воспроизведения"
-          :aria-valuenow="duration ? Math.round(progress * 100) : undefined" :aria-valuemin="0" :aria-valuemax="100"
-          :aria-valuetext="`${formatTime(position)} из ${duration ? formatTime(duration) : 'неизвестной длительности'}`"
-        >
+        <div class="audio-player-progress">
           <svg v-if="bars.length" viewBox="0 0 192 32" preserveAspectRatio="none" aria-hidden="true" focusable="false">
             <defs><clipPath :id="clipId"><rect :width="192 * progress" height="32" /></clipPath></defs>
             <g class="audio-player-waveform">
@@ -269,6 +284,12 @@ defineExpose({ pause, play })
             </g>
           </svg>
           <div v-else class="audio-player-track"><span :style="{ width: `${progress * 100}%` }" /></div>
+          <input
+            class="audio-player-seek" type="range" min="0" :max="duration" step="0.1" :value="position"
+            :disabled="seekDisabled" aria-label="Перемотка аудио"
+            :aria-valuetext="`${formatTime(position)} из ${duration ? formatTime(duration) : 'неизвестной длительности'}`"
+            title="Нажмите или потяните, чтобы перемотать" @input="seek"
+          />
         </div>
         <div class="audio-player-time" aria-hidden="true">{{ formatTime(position) }} / {{ duration ? formatTime(duration) : '—:—' }}</div>
       </div>
@@ -284,7 +305,10 @@ defineExpose({ pause, play })
 .audio-player-button:focus-visible { outline: 3px solid var(--van-primary-color); outline-offset: 3px; }
 .audio-player-button:disabled { opacity: .45; cursor: default; }
 .audio-player-timeline { flex: 1; min-width: 0; }
-.audio-player-progress { display: flex; align-items: center; height: 32px; }
+.audio-player-progress { position: relative; display: flex; align-items: center; height: 32px; }
+.audio-player-progress:focus-within { outline: 3px solid var(--van-primary-color); outline-offset: 3px; border-radius: 4px; }
+.audio-player-seek { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.audio-player-seek:disabled { cursor: default; }
 .audio-player-progress svg { display: block; width: 100%; height: 32px; }
 .audio-player-waveform { fill: var(--van-text-color-3); opacity: .5; }
 .audio-player-waveform-played { fill: var(--van-primary-color); }
