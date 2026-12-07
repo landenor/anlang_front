@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { ActionSheet as VanActionSheet, Button as VanButton, CellGroup as VanCellGroup, Cell as VanCell, type ActionSheetAction } from 'vant'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { onBeforeRouteLeave } from 'vue-router'
+import { onBeforeRouteLeave, useRoute } from 'vue-router'
+import AppHeader from '../components/AppHeader.vue'
 import AudioPlayer from '../components/AudioPlayer.vue'
 import { useHoldRecorder } from '../composables/useHoldRecorder'
 import { useAudioSettingsStore } from '../stores/audioSettings'
 import { microphoneError, type AudioOutputDevices } from '../utils/audio'
 
+const { title, backTo } = useRoute().meta
 const settings = useAudioSettingsStore()
 const mediaDevices: AudioOutputDevices | undefined = navigator.mediaDevices
 const canRecord = !!mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined'
@@ -202,6 +204,7 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="app-content audio-settings-page">
+    <AppHeader :title="title ?? 'AnLang'" :back-to="backTo" class="audio-settings-header" />
     <p class="block text-color-gray">Выберите устройства и проверьте, как звучит ваш голос.</p>
 
     <h2 class="section-title">Устройства</h2>
@@ -255,6 +258,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .audio-settings-page { padding-bottom: 16px; }
+.audio-settings-header { position: sticky; top: 0; padding-top: 0; }
 .audio-settings-page > p { line-height: 1.6; }
 .audio-device-cell { border: 0; text-align: left; }
 .audio-device-cell:focus-visible { outline: 3px solid var(--van-primary-color); outline-offset: -3px; }

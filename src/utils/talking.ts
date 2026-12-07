@@ -1,6 +1,6 @@
-import type { LearningLanguage, LearningLevel } from '../api/learning'
+import type { TalkingLanguage, TalkingLevel } from '../api/talking'
 
-export const learningLanguages: { code: LearningLanguage; name: string }[] = [
+export const talkingLanguages: { code: TalkingLanguage; name: string }[] = [
   { code: 'en', name: 'Английский' },
   { code: 'de', name: 'Немецкий' },
   { code: 'fr', name: 'Французский' },
@@ -10,7 +10,7 @@ export const learningLanguages: { code: LearningLanguage; name: string }[] = [
   { code: 'ja', name: 'Японский' },
 ]
 
-export const learningLevels: { code: LearningLevel; name: string }[] = [
+export const talkingLevels: { code: TalkingLevel; name: string }[] = [
   { code: 'A1', name: 'Начальный' },
   { code: 'A2', name: 'Базовый' },
   { code: 'B1', name: 'Средний' },
@@ -19,8 +19,8 @@ export const learningLevels: { code: LearningLevel; name: string }[] = [
   { code: 'C2', name: 'Свободное владение' },
 ]
 
-export const learningLanguageName = (code: string) => learningLanguages.find((item) => item.code === code)?.name ?? code
+export const talkingLanguageName = (code: string) => talkingLanguages.find((item) => item.code === code)?.name ?? code
 
-export function learningDate(value: string) {
+export function talkingDate(value: string) {
   return new Date(value).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }

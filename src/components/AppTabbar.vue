@@ -20,7 +20,7 @@ function activateTab(event: KeyboardEvent) {
     @keydown.space.prevent="activateTab"
   >
     <van-tabbar-item :name="0" to="/translator" icon="chat-o">Переводчик</van-tabbar-item>
-    <van-tabbar-item :name="1" to="/learning" icon="notes-o">Обучение</van-tabbar-item>
+    <van-tabbar-item :name="1" to="/talking" icon="notes-o">Свободное общение</van-tabbar-item>
     <van-tabbar-item :name="2" to="/" icon="user-o">Профиль</van-tabbar-item>
   </van-tabbar>
 </template>

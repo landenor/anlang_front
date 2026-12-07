@@ -49,7 +49,7 @@ onMounted(async () => {
       <section v-else-if="status === 'success'" class="block text-align-center">
         <van-icon name="checked" class="status-icon color-green" />
         <h2>Email подтверждён</h2>
-        <p v-if="auth.isAuthenticated">Спасибо! Можно продолжать занятия.</p>
+        <p v-if="auth.isAuthenticated">Спасибо! Можно продолжать практику.</p>
         <p v-else>Теперь вы можете войти в аккаунт.</p>
         <van-button v-if="auth.isAuthenticated" type="primary" size="large" to="/">На главную</van-button>
         <van-button v-else type="primary" size="large" to="/login">Войти</van-button>

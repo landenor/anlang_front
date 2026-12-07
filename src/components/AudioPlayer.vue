@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { Loading as VanLoading } from 'vant'
-import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { errorMessage } from '../api/http'
 import { useAudioSettingsStore } from '../stores/audioSettings'
 import { loadAudioWaveform } from '../utils/audioWaveform'
 import { showToast } from '../utils/toast'
+import AudioWaveform from './AudioWaveform.vue'
+import PlaybackIcon from './icons/PlaybackIcon.vue'
+import SpeakerIcon from './icons/SpeakerIcon.vue'
 
 const props = withDefaults(defineProps<{
   src?: string
@@ -29,12 +32,10 @@ const position = ref(0)
 const mediaDuration = ref(0)
 const decodedDuration = ref(0)
 const amplitudes = ref<number[]>([])
-const clipId = `audio-progress-${useId()}`
 const error = computed(() => outputError.value || playbackError.value)
 // У MediaRecorder длительность контейнера бывает неизвестной или приблизительной.
 const duration = computed(() => decodedDuration.value || mediaDuration.value)
 const progress = computed(() => duration.value > 0 ? Math.min(1, position.value / duration.value) : 0)
-const bars = computed(() => amplitudes.value.map((value) => 2 + value * 30))
 const buttonDisabled = computed(() => !props.src || props.disabled || applying.value || !!outputError.value
   || starting.value || preparing.value || (props.variant === 'icon' && active.value))
 const seekDisabled = computed(() => buttonDisabled.value || duration.value <= 0)
@@ -263,26 +264,12 @@ defineExpose({ pause, play })
         @click="togglePlayback"
       >
         <van-loading v-if="starting || buffering" :size="22" color="currentColor" aria-hidden="true" />
-        <svg v-else-if="variant === 'icon'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <path d="m11 4-6 5H2v6h3l6 5V4Z" />
-          <path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
-        </svg>
-        <svg v-else width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-          <path v-if="active" d="M6 4h4v16H6zm8 0h4v16h-4z" />
-          <path v-else d="M7 3.5v17L21 12Z" />
-        </svg>
+        <SpeakerIcon v-else-if="variant === 'icon'" />
+        <PlaybackIcon v-else :playing="active" />
       </button>
       <div v-if="variant === 'waveform'" class="audio-player-timeline">
         <div class="audio-player-progress">
-          <svg v-if="bars.length" viewBox="0 0 192 32" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <defs><clipPath :id="clipId"><rect :width="192 * progress" height="32" /></clipPath></defs>
-            <g class="audio-player-waveform">
-              <rect v-for="(height, index) in bars" :key="index" :x="index * 4 + 1" :y="(32 - height) / 2" width="2" :height="height" rx="1" />
-            </g>
-            <g class="audio-player-waveform-played" :clip-path="`url(#${clipId})`">
-              <rect v-for="(height, index) in bars" :key="index" :x="index * 4 + 1" :y="(32 - height) / 2" width="2" :height="height" rx="1" />
-            </g>
-          </svg>
+          <AudioWaveform v-if="amplitudes.length" :amplitudes="amplitudes" :progress="progress" />
           <div v-else class="audio-player-track"><span :style="{ width: `${progress * 100}%` }" /></div>
           <input
             class="audio-player-seek" type="range" min="0" :max="duration" step="0.1" :value="position"
@@ -309,9 +296,6 @@ defineExpose({ pause, play })
 .audio-player-progress:focus-within { outline: 3px solid var(--van-primary-color); outline-offset: 3px; border-radius: 4px; }
 .audio-player-seek { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .audio-player-seek:disabled { cursor: default; }
-.audio-player-progress svg { display: block; width: 100%; height: 32px; }
-.audio-player-waveform { fill: var(--van-text-color-3); opacity: .5; }
-.audio-player-waveform-played { fill: var(--van-primary-color); }
 .audio-player-track { width: 100%; height: 3px; border-radius: 2px; overflow: hidden; background: var(--van-border-color); }
 .audio-player-track span { display: block; height: 100%; background: var(--van-primary-color); }
 .audio-player-time { color: var(--van-text-color-2); font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
