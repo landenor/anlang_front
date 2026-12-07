@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Icon as VanIcon, NavBar as VanNavBar } from 'vant'
-import { RouterLink } from 'vue-router'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
-defineProps<{ title: string; backTo?: string }>()
+defineProps<{ title: string; backTo?: RouteLocationRaw }>()
 </script>
 <template>
   <van-nav-bar :title="title">

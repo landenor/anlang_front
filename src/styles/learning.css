@@ -1,0 +1,73 @@
+.learning-detail-layout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.learning-detail-layout > .van-nav-bar { padding-top: 0; }
+.learning-detail-page {
+  max-width: 760px;
+  padding: clamp(16px, 4vw, 28px) clamp(14px, 4vw, 24px) 28px;
+}
+.learning-detail-heading {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: clamp(16px, 4vw, 24px);
+  border: 1px solid var(--van-border-color);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--van-primary-color) 20%, transparent), transparent 70%),
+    var(--van-background-2);
+}
+.learning-detail-heading h1,
+.learning-detail-heading p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.learning-detail-heading h1 { font-size: clamp(23px, 5vw, 32px); line-height: 1.15; }
+.learning-detail-heading p:not(.learning-detail-error) { color: var(--van-text-color-2); font-size: 13px; font-weight: 600; }
+.learning-detail-page h2 { margin: 0 0 12px; font-size: 19px; }
+.learning-detail-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 18px 4px;
+  color: var(--van-text-color-2);
+  text-align: center;
+}
+.learning-detail-error { margin: 0; color: var(--van-danger-color); white-space: pre-line; }
+.learning-detail-list {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.learning-detail-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--van-border-color);
+  border-radius: 14px;
+  background: var(--van-background-2);
+  color: var(--van-text-color);
+}
+.learning-detail-card:hover { border-color: var(--van-primary-color); }
+.learning-section-number {
+  display: grid;
+  flex: none;
+  width: 34px;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--van-primary-color) 15%, var(--van-background-2));
+  color: var(--van-primary-color);
+  font-weight: 700;
+}
+.learning-card-title { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.learning-detail-card > .van-icon:last-child { color: var(--van-text-color-2); }

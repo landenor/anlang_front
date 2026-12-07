@@ -1,50 +1,22 @@
+import { messageAudioForm, type ConversationDetails, type ConversationHistory, type ConversationMessage, type ConversationReply, type ConversationSummary } from './conversation'
 import { request } from './http'
 
 export type TalkingLanguage = 'en' | 'de' | 'fr' | 'es' | 'it' | 'zh' | 'ja'
 export type TalkingLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
 
-export interface TalkingSummary {
-  userMessageCount: number
-  correctionCount: number
-  review: string
-  recommendations: string[]
-}
-
-export interface TalkingChat {
+export interface TalkingChat extends ConversationDetails {
   id: string
   language: TalkingLanguage
   level: TalkingLevel
-  topic: string | null
-  status: 'active' | 'completed'
   createdAt: string
   updatedAt: string
   completedAt: string | null
-  summary: TalkingSummary | null
-}
-
-export interface TalkingCorrection {
-  type: 'grammar' | 'vocabulary'
-  original: string
-  corrected: string
-  explanation: string
-}
-
-export interface TalkingMessage {
-  id: string
-  sequence: number
-  role: 'user' | 'assistant'
-  text: string
-  correctedText: string | null
-  corrections: TalkingCorrection[]
-  audioUrl: string
-  audioUrlExpiresAt: string
-  audioContentType: string
-  createdAt: string
+  summary: ConversationSummary | null
 }
 
 export interface CreatedTalkingChat {
   chat: TalkingChat
-  firstMessage: TalkingMessage
+  firstMessage: ConversationMessage
 }
 
 const endpoint = '/api/talking/chats'
@@ -62,18 +34,14 @@ export const talkingApi = {
     return request<TalkingChat>(`${endpoint}/${encodeURIComponent(chatId)}`)
   },
   messages(chatId: string) {
-    return request<{ chatId: string; messages: TalkingMessage[] }>(`${endpoint}/${encodeURIComponent(chatId)}/messages`)
+    return request<ConversationHistory>(`${endpoint}/${encodeURIComponent(chatId)}/messages`)
   },
   audio(chatId: string, audio: Blob, messageId?: string) {
-    const body = new FormData()
-    const extension = audio.type.includes('mp4') ? 'm4a' : audio.type.includes('ogg') ? 'ogg' : 'webm'
-    body.append('audio', audio, `message.${extension}`)
-    if (messageId) body.append('messageId', messageId)
-    return request<{ userMessage: TalkingMessage; assistantMessage: TalkingMessage }>(
-      `${endpoint}/${encodeURIComponent(chatId)}/audio`, { method: 'POST', body },
+    return request<ConversationReply>(
+      `${endpoint}/${encodeURIComponent(chatId)}/audio`, { method: 'POST', body: messageAudioForm(audio, messageId) },
     )
   },
   complete(chatId: string) {
-    return request<TalkingSummary>(`${endpoint}/${encodeURIComponent(chatId)}/complete`, { method: 'POST' })
+    return request<ConversationSummary>(`${endpoint}/${encodeURIComponent(chatId)}/complete`, { method: 'POST' })
   },
 }
