@@ -27,6 +27,10 @@ function activateTab(event: KeyboardEvent) {
 </template>
 
 <style scoped>
-.app-tabbar { flex-shrink: 0; }
+.app-tabbar {
+  --van-tabbar-background: var(--app-surface-background);
+  --van-tabbar-item-active-background: transparent;
+  flex-shrink: 0;
+}
 .app-tabbar :deep(.van-tabbar-item:focus-visible) { outline: 3px solid var(--van-primary-color); outline-offset: -3px; }
 </style>

@@ -267,7 +267,7 @@ onBeforeUnmount(() => {
 .audio-hint, .audio-test-status, .audio-error { margin: 0; line-height: 1.6; }
 .audio-hint { font-size: 13px; color: var(--van-text-color-2); }
 .audio-error { color: var(--van-danger-color); }
-.audio-test { padding: 20px; border-radius: 16px; background: var(--van-background-2); }
+.audio-test { padding: 20px; border-radius: 16px; background: var(--app-surface-background); }
 .audio-test-status { text-align: center; }
 .audio-test-duration { text-align: center; font-size: 36px; font-variant-numeric: tabular-nums; }
 .audio-test-recording { color: var(--van-danger-color); }

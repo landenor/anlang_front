@@ -27,7 +27,7 @@ export interface ConversationSummary {
 
 export interface ConversationDetails {
   language: string
-  level: string
+  level?: string
   topic: string | null
   status: 'active' | 'completed'
   summary?: ConversationSummary | null

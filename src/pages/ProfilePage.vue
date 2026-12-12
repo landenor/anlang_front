@@ -69,7 +69,7 @@ function confirmLogout() {
       </van-radio-group>
 
       <section class="block">
-        <van-button block plain type="danger" @click="confirmLogout">Выйти</van-button>
+        <van-button block type="danger" @click="confirmLogout">Выйти</van-button>
       </section>
     </template>
   </main>

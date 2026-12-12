@@ -6,6 +6,7 @@ defineProps<{ title: string; backTo?: RouteLocationRaw }>()
 </script>
 <template>
   <van-nav-bar :title="title">
+    <template v-if="$slots.title" #title><slot name="title" :title="title" /></template>
     <template v-if="backTo" #left>
       <RouterLink :to="backTo" class="app-header-back" aria-label="Назад">
         <van-icon name="arrow-left" class="van-nav-bar__arrow" aria-hidden="true" />

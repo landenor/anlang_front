@@ -319,7 +319,7 @@ onBeforeUnmount(() => {
         <van-icon name="arrow-left" aria-hidden="true" />
       </RouterLink>
       <template v-if="chat">
-        <div><strong>{{ talkingLanguageName(chat.language) }} · {{ chat.level }}</strong><p :title="chat.topic ?? undefined">{{ chat.topic || 'Свободный разговор' }}</p></div>
+        <div><strong>{{ talkingLanguageName(chat.language) }}<template v-if="chat.level"> · {{ chat.level }}</template></strong><p :title="chat.topic ?? undefined">{{ chat.topic || 'Свободный разговор' }}</p></div>
         <van-button v-if="source.complete && !completed" size="small" plain :disabled="busy || !!pendingAudio || !!editingMessageId" :loading="completing" @click="complete">Завершить</van-button>
         <span v-else-if="completed" class="talking-completed">Завершено</span>
       </template>
@@ -411,7 +411,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .talking-chat-page { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
 .talking-chat-loading { display: flex; flex: 1; flex-direction: column; gap: 16px; align-items: center; justify-content: center; padding: 24px; }
-.talking-chat-heading { display: flex; flex-shrink: 0; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--van-border-color); background: var(--van-background-2); }
+.talking-chat-heading { display: flex; flex-shrink: 0; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--van-border-color); background: var(--app-surface-background); }
 .talking-chat-heading > div { flex: 1; min-width: 0; }
 .talking-chat-back { display: grid; flex-shrink: 0; place-items: center; width: 40px; height: 40px; margin-left: -8px; font-size: 20px; }
 .talking-chat-heading strong { font-size: 14px; }
@@ -419,7 +419,7 @@ onBeforeUnmount(() => {
 .talking-chat-heading .van-button { flex-shrink: 0; }
 .talking-completed { font-size: 13px; color: var(--van-text-color-2); }
 .talking-chat-log { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 16px; overscroll-behavior: contain; }
-.talking-message { width: fit-content; min-width: min(260px, 100%); max-width: min(92%, 600px); margin: 0 auto 16px 0; padding: 16px; border: 1px solid var(--van-border-color); border-radius: 18px 18px 18px 4px; background: var(--van-background-2); overflow-wrap: anywhere; }
+.talking-message { width: fit-content; min-width: min(260px, 100%); max-width: min(92%, 600px); margin: 0 auto 16px 0; padding: 16px; border: 1px solid var(--van-border-color); border-radius: 18px 18px 18px 4px; background: var(--app-surface-background); overflow-wrap: anywhere; }
 .talking-message-user { margin-left: auto; margin-right: 0; border-color: color-mix(in srgb, var(--van-primary-color) 45%, var(--van-border-color)); border-radius: 18px 18px 4px 18px; }
 .talking-message-editing { border-color: var(--van-primary-color); box-shadow: 0 0 0 2px color-mix(in srgb, var(--van-primary-color) 18%, transparent); }
 .talking-message-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -434,14 +434,14 @@ onBeforeUnmount(() => {
 .talking-correction del { color: var(--van-danger-color); }
 .talking-no-corrections { margin: 12px 0 0; font-size: 13px; color: var(--van-success-color); }
 .talking-chat-pending { display: flex; gap: 8px; align-items: center; color: var(--van-text-color-2); font-size: 14px; }
-.talking-summary { max-width: 720px; margin: 24px auto 0; padding: 20px; background: var(--van-background-2); border: 1px solid var(--van-border-color); border-radius: 18px; line-height: 1.6; overflow-wrap: anywhere; }
+.talking-summary { max-width: 720px; margin: 24px auto 0; padding: 20px; background: var(--app-surface-background); border: 1px solid var(--van-border-color); border-radius: 18px; line-height: 1.6; overflow-wrap: anywhere; }
 .talking-summary h2 { margin: 0 0 12px; font-size: 22px; }
 .talking-summary h3 { font-size: 16px; }
 .talking-summary p { white-space: pre-wrap; }
 .talking-summary ul { padding-left: 20px; list-style: disc; }
 .talking-summary li + li { margin-top: 8px; }
 .talking-summary-counts { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--van-text-color-2); }
-.talking-chat-controls { flex-shrink: 0; padding: 8px 16px 14px; border-top: 1px solid var(--van-border-color); background: var(--van-background-2); max-height: 45dvh; overflow-y: auto; }
+.talking-chat-controls { flex-shrink: 0; padding: 8px 16px 14px; border-top: 1px solid var(--van-border-color); background: var(--app-surface-background); max-height: 45dvh; overflow-y: auto; }
 .talking-chat-controls:empty { display: none; }
 .talking-edit { display: flex; align-items: center; gap: 12px; max-width: 600px; margin: 0 auto 12px; }
 .talking-edit p { flex: 1; margin: 0; color: var(--van-text-color-2); font-size: 13px; line-height: 1.5; }
@@ -449,7 +449,7 @@ onBeforeUnmount(() => {
 .talking-chat-status, .talking-chat-notice { margin: 4px 0 12px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--van-text-color-2); }
 .talking-chat-error { margin: 4px 0 12px; text-align: center; color: var(--van-danger-color); font-size: 14px; line-height: 1.5; white-space: pre-line; }
 .talking-mic { display: grid; place-items: center; width: 72px; height: 72px; margin: auto; border: 0; border-radius: 50%; background: var(--van-button-primary-background); color: var(--van-white); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.talking-mic-active { background: var(--app-recording-background); box-shadow: 0 0 0 4px color-mix(in srgb, var(--van-danger-color) 22%, transparent); }
+.talking-mic-active { background: var(--app-recording-background); color: var(--van-button-danger-color); box-shadow: 0 0 0 4px color-mix(in srgb, var(--van-danger-color) 22%, transparent); }
 .talking-mic:disabled { opacity: .45; cursor: default; }
 .talking-mic:focus-visible { outline: 3px solid var(--van-primary-color); outline-offset: 3px; }
 .talking-retry { display: grid; gap: 12px; max-width: 600px; margin: auto; }

@@ -126,7 +126,7 @@ onBeforeUnmount(() => { present = false })
 .talking-intro p { margin: 0 0 20px; color: var(--van-text-color-2); line-height: 1.6; }
 .talking-history { max-width: 720px; margin: auto; }
 .talking-history h2 { margin: 0 0 16px; font-size: 18px; }
-.talking-card { display: block; padding: 16px; margin-bottom: 12px; border: 1px solid var(--van-border-color); border-radius: 16px; background: var(--van-background-2); color: var(--van-text-color); }
+.talking-card { display: block; padding: 16px; margin-bottom: 12px; border: 1px solid var(--van-border-color); border-radius: 16px; background: var(--app-surface-background); color: var(--van-text-color); }
 .talking-card-top, .talking-card-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--van-text-color-2); }
 .talking-card h3 { margin: 12px 0 16px; font-size: 17px; overflow-wrap: anywhere; }
 .talking-card-bottom span { color: var(--van-primary-color); }

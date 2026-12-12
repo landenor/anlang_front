@@ -39,7 +39,6 @@ import { learningModules } from '../utils/learning'
 .learning-page {
   --learning-text: #191531;
   --learning-muted: #61587e;
-  --learning-surface: #ffffffc9;
   --learning-border: #fffc;
   --learning-shadow: #4a3b9221;
   --learning-pill: #e8e1ff;
@@ -47,24 +46,15 @@ import { learningModules } from '../utils/learning'
   flex: 1;
   min-height: 0;
   overflow: auto;
-  background:
-    radial-gradient(ellipse at 2% 20%, #ebe0ff 0, transparent 55%),
-    radial-gradient(ellipse at 98% 17%, #d7ecff 0, transparent 52%),
-    linear-gradient(#f7f5ff, #f6f7fc);
   color: var(--learning-text);
 }
 .van-theme-dark .learning-page {
   --learning-text: #f5f0ff;
   --learning-muted: #c1b6dc;
-  --learning-surface: #241e39e8;
   --learning-border: #55496e;
   --learning-shadow: #100d25a6;
   --learning-pill: #413361;
   --learning-bubble: linear-gradient(132deg, #49346c, #3a326c 65%, #2a4268);
-  background:
-    radial-gradient(ellipse at 2% 20%, #38274e 0, transparent 55%),
-    radial-gradient(ellipse at 98% 17%, #233750 0, transparent 52%),
-    linear-gradient(#1a1529, #161427);
 }
 .learning-content {
   width: min(100%, 760px);
@@ -179,7 +169,7 @@ import { learningModules } from '../utils/learning'
   padding: 6px 11px 6px 8px;
   border: 1px solid var(--learning-border);
   border-radius: 15px;
-  background: var(--learning-surface);
+  background: var(--app-surface-background);
   box-shadow: 0 3px 8px var(--learning-shadow);
   color: inherit;
   font-size: clamp(14px, 3.8vw, 17px);

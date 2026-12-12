@@ -10,7 +10,7 @@ const created = useLearningStore().takeCreatedChat(props.chatId, props.sectionId
 let section = created?.section
 
 function details(section: LearningSection): ConversationDetails {
-  return { language: learningLanguage, level: section.level, topic: section.topic, status: 'active' }
+  return { language: learningLanguage, topic: section.topic, status: 'active' }
 }
 
 const initialChat = created && { chat: details(created.section), firstMessage: created.result.firstMessage }

@@ -7,7 +7,6 @@ export interface LearningSection {
   id: string
   sectionNumber: number
   topic: string
-  level: string
 }
 
 export interface LearningChat {

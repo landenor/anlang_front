@@ -101,7 +101,9 @@ onBeforeUnmount(() => { present = false })
 
 <template>
   <div class="learning-detail-layout">
-    <AppHeader title="Раздел обучения" :back-to="{ name: 'learning-module', params: { moduleNumber } }" />
+    <AppHeader :title="section?.topic ?? 'Раздел обучения'" :back-to="{ name: 'learning-module', params: { moduleNumber } }">
+      <template v-if="section" #title="{ title }"><h1>{{ title }}</h1></template>
+    </AppHeader>
     <main class="app-content learning-detail-page">
       <div v-if="sectionLoading" class="learning-detail-state" role="status"><van-loading>Загружаем раздел…</van-loading></div>
       <div v-else-if="sectionError" class="learning-detail-state">
@@ -109,15 +111,11 @@ onBeforeUnmount(() => { present = false })
         <van-button plain @click="loadSection">Повторить загрузку</van-button>
       </div>
       <template v-else-if="section">
-        <header class="learning-detail-heading">
-          <p>Раздел {{ section.sectionNumber }} · {{ section.level }}</p>
-          <h1>{{ section.topic }}</h1>
-          <van-button type="primary" icon="plus" :disabled="store.creating || chatsLoading" :loading="creating" loading-text="Готовим занятие…" @click="create">
-            Начать занятие
-          </van-button>
-          <p v-if="createError" class="learning-detail-error" role="alert">{{ createError }}</p>
-        </header>
-        <section aria-labelledby="learning-history-heading">
+        <van-button block type="primary" icon="plus" :disabled="store.creating || chatsLoading" :loading="creating" loading-text="Готовим занятие…" @click="create">
+          Начать занятие
+        </van-button>
+        <p v-if="createError" class="learning-detail-error" role="alert">{{ createError }}</p>
+        <section class="learning-history" aria-labelledby="learning-history-heading">
           <h2 id="learning-history-heading">История занятий</h2>
           <ul v-if="chats.length" class="learning-detail-list">
             <li v-for="chat in chats" :key="chat.id">

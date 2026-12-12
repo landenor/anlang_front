@@ -8,14 +8,28 @@
   font-family: var(--van-base-font);
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--van-background); color: var(--van-text-color); }
+body {
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--app-page-gradient), var(--van-background);
+  color: var(--van-text-color);
+}
 a { color: var(--van-primary-color); text-decoration: none; }
 button, input, textarea, select { font: inherit; }
+.van-button { font-weight: var(--van-font-bold); }
 button:focus-visible, a:focus-visible { outline: 3px solid var(--van-primary-color); outline-offset: 3px; }
 .app-loading { position: fixed; inset: 0; display: grid; place-items: center; }
 .app-page { min-height: 100dvh; max-width: 960px; margin: auto; padding-bottom: env(safe-area-inset-bottom); }
 .app-content { flex: 1; min-height: 0; width: 100%; max-width: 960px; margin: 0 auto; overflow-y: auto; }
-.van-nav-bar { flex-shrink: 0; padding-top: env(safe-area-inset-top); }
+.van-nav-bar {
+  --van-nav-bar-background: var(--app-surface-background);
+  flex-shrink: 0;
+  padding-top: env(safe-area-inset-top);
+}
+.van-cell-group {
+  --van-cell-group-background: var(--app-surface-background);
+  --van-cell-background: transparent;
+}
 .auth-page { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 .auth-container { width: 100%; max-width: 440px; margin: auto; padding: 32px 0; }
 .auth-title { text-align: center; font-size: 38px; letter-spacing: -1px; margin: 0 16px 16px; color: var(--van-primary-color); }
